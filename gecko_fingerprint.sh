@@ -36,6 +36,8 @@ IMPORTANT_IDLS=$(cat <<EOF
   dom/sms/interfaces/nsISmsRequest.idl
   dom/sms/interfaces/nsIRilSmsDatabaseService.idl
   dom/sms/interfaces/nsISmsService.idl
+  dom/network/interfaces/nsIDOMMobileConnection.idl
+  dom/network/interfaces/nsIMobileConnectionProvider.idl
   dom/system/gonk/nsIAudioManager.idl
   dom/system/gonk/nsIRadioInterfaceLayer.idl
   dom/time/nsITimeService.idl
