@@ -1,0 +1,32 @@
+From d111728a646e01268b2f57caba17eee05a7c9f70 Mon Sep 17 00:00:00 2001
+From: Diego Wilson <dwilson@codeaurora.org>
+Date: Fri, 16 Aug 2013 11:29:48 -0700
+Subject: [PATCH] Bug 890065 - Add a flag for optionally disabling sources.xml
+
+---
+ Android.mk | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/Android.mk b/Android.mk
+index 1f67bb7..e79b50f 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -99,6 +99,7 @@ $(call intermediates-dir-for,APPS,framework-res,,COMMON)/package-export.apk:
+ 	zip $@ `dirname $@`/dummy
+ 
+ 
++ifneq ($(DISABLE_SOURCES_XML),true)
+ ifneq (,$(realpath .repo/manifest.xml))
+ #
+ # Include a copy of the repo manifest that has the revisions used
+@@ -118,6 +119,7 @@ $(LOCAL_BUILT_MODULE): .repo/manifest.xml
+ 	python $(ADD_REVISION) --b2g-path . \
+ 		--tags $< --force --output $@
+ endif
++endif
+ 
+ #
+ # Gecko glue
+-- 
+1.8.2.1
+
