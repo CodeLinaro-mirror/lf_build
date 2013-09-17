@@ -1,0 +1,28 @@
+From 24b21dee8b52e1be62be589f0f0c8670d4e79033 Mon Sep 17 00:00:00 2001
+From: Sushil Chauhan <sushilchauhan@codeaurora.org>
+Date: Thu, 12 Sep 2013 13:18:41 -0700
+Subject: [PATCH] hwc: Report copybit stretch failure from
+ drawLayerUsingCopybit.
+
+Change-Id: I4be6ad49e2eaf344cbc2e8c6e04ccac162e88c2e
+---
+ libhwcomposer/a-family/hwcomposer.cpp |    3 +--
+ 1 files changed, 1 insertions(+), 2 deletions(-)
+
+diff --git a/libhwcomposer/a-family/hwcomposer.cpp b/libhwcomposer/a-family/hwcomposer.cpp
+index 35fb2a6..3fb0dc4 100644
+--- a/libhwcomposer/a-family/hwcomposer.cpp
++++ b/libhwcomposer/a-family/hwcomposer.cpp
+@@ -1676,8 +1676,7 @@ static int drawLayerUsingCopybit(hwc_composer_device_t *dev, hwc_layer_t *layer,
+         LOGE("%s: copybit stretch failed",__FUNCTION__);
+ 
+     // Unlock this buffer since copybit is done with it.
+-    err = genlock_unlock_buffer(hnd);
+-    if (GENLOCK_FAILURE == err) {
++    if (GENLOCK_FAILURE == genlock_unlock_buffer(hnd)) {
+         LOGE("%s: genlock_unlock_buffer failed", __FUNCTION__);
+     }
+ 
+-- 
+1.7.8.3
+
