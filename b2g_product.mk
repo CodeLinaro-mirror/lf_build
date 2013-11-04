@@ -81,30 +81,24 @@ BUILD_XPCOM:=$(dir $(firstword $(MAKEFILE_LIST)))xpcom.mk
 #   https://developer.mozilla.org/en-US/docs/Mozilla/Firefox_OS/Building#Building_multilocale
 #
 
-ifeq ($(strip $(B2G_LANGUAGE_PACK)),basecamp)
+ifeq ($(strip $(B2G_LANGUAGE_PACK)),all)
 # Locales to enable for Gaia
-LOCALES_FILE=locales/languages_basecamp.json
+LOCALES_FILE=locales/languages_all.json
 # Default Gaia locale
 GAIA_DEFAULT_LOCALE=en-US
 # Locales to enable for Gecko
-MOZ_CHROME_MULTILOCALE=pt-BR es-ES
-endif
-
-ifeq ($(strip $(B2G_LANGUAGE_PACK)),shira)
-# Locales to enable for Gaia
-LOCALES_FILE=locales/languages_shira.json
-# Default Gaia locale
-GAIA_DEFAULT_LOCALE=en-US
-# Locales to enable for Gecko
-MOZ_CHROME_MULTILOCALE=cs de hr hu pl sr ro
+MOZ_CHROME_MULTILOCALE=cs de el es-ES hr hu pl pt-BR ro sk sr
 endif
 
 
-# Env variables used for Gaia multilocale support
+# Env variables used for Gaia multilocale support, only needed
+# if the list of Gaia locales to enable has been supplied.
+ifdef LOCALES_FILE
 LOCALE_BASEDIR=$(abspath gaia-l10n)
 export LOCALES_FILE
 export LOCALE_BASEDIR
 export GAIA_DEFAULT_LOCALE
+endif
 
 # Env variables used for Gecko multilocale support
 L10NBASEDIR=$(abspath gecko-l10n)
