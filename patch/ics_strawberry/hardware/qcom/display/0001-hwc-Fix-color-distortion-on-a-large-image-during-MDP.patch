@@ -1,0 +1,73 @@
+From 2d20eb6a9a1881fb9fd14c34671b06063d2ef210 Mon Sep 17 00:00:00 2001
+From: Sushil Chauhan <sushilchauhan@codeaurora.org>
+Date: Mon, 4 Nov 2013 11:39:42 -0800
+Subject: [PATCH] hwc: Fix color distortion on a large image during MDP
+ Copybit.
+
+1. At 90/270 degree, if there is vertical or horizontal flip in layer
+transform, it is wrongly interpreted by display HAL due to incorrect
+check. Copybit destination rectangle width & height are not swapped,
+which leads to unwanted scaling.
+
+2. While zooming out a very large image, there are couple of frames
+which need out-of-range scaling by Copybit in both X & Y directions.
+Driver cannot handle it, does nothing & remains in bad state, results
+in color distortion. HAL needs to fall back to GPU in this rare case.
+
+Change-Id: I7c93d4d684a93fcfe284b1faa5d110ce19aacb40
+CRs-Fixed: 570635
+---
+ libhwcomposer/a-family/hwcomposer.cpp | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/libhwcomposer/a-family/hwcomposer.cpp b/libhwcomposer/a-family/hwcomposer.cpp
+index 6e015e9..de1566a 100644
+--- a/libhwcomposer/a-family/hwcomposer.cpp
++++ b/libhwcomposer/a-family/hwcomposer.cpp
+@@ -1600,18 +1600,18 @@ static int drawLayerUsingCopybit(hwc_composer_device_t *dev, hwc_layer_t *layer,
+     int32_t screen_w        = displayFrame.right - displayFrame.left;
+     int32_t screen_h        = displayFrame.bottom - displayFrame.top;
+     int32_t src_crop_width  = sourceCrop.right - sourceCrop.left;
+     int32_t src_crop_height = sourceCrop.bottom -sourceCrop.top;
+ 
+     float copybitsMaxScale = (float)copybit->get(copybit,COPYBIT_MAGNIFICATION_LIMIT);
+     float copybitsMinScale = (float)copybit->get(copybit,COPYBIT_MINIFICATION_LIMIT);
+ 
+-    if((layer->transform == HWC_TRANSFORM_ROT_90) ||
+-                           (layer->transform == HWC_TRANSFORM_ROT_270)) {
++    if((layer->transform & HWC_TRANSFORM_ROT_90) ||
++                           (layer->transform & HWC_TRANSFORM_ROT_270)) {
+         //swap screen width and height
+         int tmp = screen_w;
+         screen_w  = screen_h;
+         screen_h = tmp;
+     }
+     private_handle_t *tmpHnd = NULL;
+ 
+     if(screen_w <=0 || screen_h<=0 ||src_crop_width<=0 || src_crop_height<=0 ) {
+@@ -1634,16 +1634,22 @@ static int drawLayerUsingCopybit(hwc_composer_device_t *dev, hwc_layer_t *layer,
+     }
+     if(dsdx > copybitsMaxScale || dtdy > copybitsMaxScale || dsdx < 1/copybitsMinScale || dtdy < 1/copybitsMinScale){
+         // The requested scale is out of the range the hardware
+         // can support.
+        LOGD("%s:%d::Need to scale twice dsdx=%f, dtdy=%f,copybitsMaxScale=%f,copybitsMinScale=%f,screen_w=%d,screen_h=%d \
+                   src_crop_width=%d src_crop_height=%d",__FUNCTION__,__LINE__,
+                   dsdx,dtdy,copybitsMaxScale,1/copybitsMinScale,screen_w,screen_h,src_crop_width,src_crop_height);
+ 
++       if ((dsdx > copybitsMaxScale && dtdy > copybitsMaxScale) ||
++           (dsdx < 1/copybitsMinScale && dtdy < 1/copybitsMinScale)) {
++           LOGE("Simultaneous X & Y out-of-range scaling is not supported");
++           return -1;
++       }
++
+        //Driver makes width and height as even
+        //that may cause wrong calculation of the ratio
+        //in display and crop.Hence we make
+        //crop width and height as even.
+        src_crop_width  = (src_crop_width/2)*2;
+        src_crop_height = (src_crop_height/2)*2;
+ 
+        int tmp_w =  src_crop_width;
+-- 
+1.8.2.1
+
