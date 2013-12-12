@@ -48,10 +48,6 @@ ifneq ($(filter user userdebug, $(TARGET_BUILD_VARIANT)),)
 USE_JSMIN = 1
 endif
 
-ifeq ($(PLATFORM_SDK_VERSION), 15)
-ENABLE_GLOBAL_PRELINK=1
-export ENABLE_GLOBAL_PRELINK
-endif
 
 #
 # Disable parallel make for gaia to improve build stability.
