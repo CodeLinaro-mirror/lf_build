@@ -30,7 +30,7 @@ ENABLE_LIBRECOVERY ?= true
 include gonk-misc/b2g.mk
 include external/moztt/fonts.mk
 TARGET_PROVIDES_INIT_RC :=
-PRODUCT_PACKAGES := $(filter-out fakeappops rilproxy oom-msg-logger,$(PRODUCT_PACKAGES))
+PRODUCT_PACKAGES := $(filter-out rilproxy oom-msg-logger,$(PRODUCT_PACKAGES))
 
 PRODUCT_PROPERTY_OVERRIDES += \
   ro.display.colorfill=1 \
